@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Anagha's Portfolio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0A0612;
+    --surface: rgba(20, 14, 34, 0.75);
+    --surface-solid: #150E26;
+    --line: rgba(192, 132, 252, 0.16);
+    --text: #F5EFFE;
+    --muted: #B3A7CB;
+    --accent: #A855F7;
+    --accent-light: #C084FC;
+    --glow: rgba(168, 85, 247, 0.35);
+  }
+
+  * { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.15rem;
+    overflow-x: hidden;
+  }
+
+  .font-display { font-family: 'Syne', sans-serif; }
+  .font-mono { font-family: 'Fira Code', monospace; }
+  .font-date { font-family: 'Satoshi', sans-serif; }
+
+  #cursor-glow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, rgba(192, 132, 252, 0.05) 40%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    transition: width 0.3s, height 0.3s, opacity 0.3s;
+  }
+
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.035; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .eyebrow {
+    font-family: 'Fira Code', monospace;
+    letter-spacing: 0.12em;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent-light);
+  }
+
+  .section-line { border-top: 1px solid var(--line); }
+
+  .interactive-card {
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    transition: transform 0.2s cubic-bezier(0.2, 0, 0.3, 1), border-color 0.3s, box-shadow 0.3s;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .interactive-card:hover {
+    border-color: rgba(192, 132, 252, 0.5);
+    box-shadow: 0 15px 35px -15px rgba(168, 85, 247, 0.4);
+  }
+
+  .tag {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.03);
+    transition: all 0.25s ease;
+    cursor: pointer;
+  }
+  .tag.active {
+    color: var(--bg);
+    background: var(--accent-light);
+    border-color: var(--accent-light);
+    font-weight: 600;
+    box-shadow: 0 0 16px rgba(192, 132, 252, 0.45);
+  }
+  .tag:hover {
+    border-color: var(--accent-light);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+  .tag.active:hover { color: var(--bg); }
+
+  .expand-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .expand-body > div { overflow: hidden; }
+  .expand-body.open { grid-template-rows: 1fr; }
+
+  .chevron { transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+  .chevron.open { transform: rotate(180deg); }
+
+  .nav-link { position: relative; }
+  .nav-link::after {
+    content: ''; position: absolute; left: 0; bottom: -4px; width: 0; height: 2px;
+    background: var(--accent-light); transition: width 0.3s ease;
+  }
+  .nav-link:hover::after { width: 100%; }
+
+  .timeline-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--surface-solid); border: 2.5px solid var(--accent-light);
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+  }
+  .timeline-line { width: 2px; background: var(--line); }
+
+  #trustCanvas { width: 100%; height: 100%; display: block; }
+  ::selection { background: var(--accent); color: #FFF; }
+</style>
+</head>
+<body class="antialiased relative">
+<div id="cursor-glow"></div>
+<div class="grain"></div>
+
+<!-- NAV -->
+<nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-[#0A0612]/80 border-b border-[var(--line)]">
+  <div class="max-w-6xl mx-auto px-6 md:px-10 h-20 flex items-center justify-between">
+    <a href="#top" class="font-display font-bold text-2xl tracking-tight">Anagha<span class="text-[var(--accent-light)]">.</span></a>
+    <div class="hidden md:flex items-center gap-8 font-mono text-[15px] text-[var(--muted)] uppercase tracking-wider">
+      <a href="#work" class="nav-link hover:text-[var(--text)]">Work</a>
+      <a href="#experience" class="nav-link hover:text-[var(--text)]">Experience</a>
+      <a href="#research" class="nav-link hover:text-[var(--text)]">Research</a>
+      <a href="#skills" class="nav-link hover:text-[var(--text)]">Skills</a>
+      <a href="#achievements" class="nav-link hover:text-[var(--text)]">Achievements</a>
+      <a href="#contact" class="nav-link hover:text-[var(--text)]">Contact</a>
+    </div>
+    <a href="mailto:anagha17jois@gmail.com" class="font-mono text-[14px] uppercase tracking-wider border border-[var(--line)] rounded-full px-6 py-2.5 hover:border-[var(--accent-light)] hover:text-[var(--accent-light)] hover:shadow-[0_0_20px_rgba(168,85,247,0.35)] transition-all">Say hi</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header id="top" class="relative pt-44 pb-24 md:pt-52 md:pb-32 overflow-hidden text-center">
+  <div class="absolute inset-0 opacity-70">
+    <canvas id="trustCanvas"></canvas>
+  </div>
+  <div class="relative max-w-6xl mx-auto px-6 md:px-10 flex flex-col items-center">
+    <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight max-w-4xl leading-[1.04] mx-auto">
+      Anagha's Portfolio<span class="text-[var(--accent-light)]">.</span>
+    </h1>
+    <p class="mt-8 max-w-2xl text-[var(--muted)] text-xl md:text-2xl leading-relaxed font-normal mx-auto">
+      Hey there! I am Anagha, a final year CSE student at PESU. I find machine learning and cybersecurity to be really cool!
+    </p>
+  </div>
+</header>
+
+<!-- STATS / ACADEMICS (CENTERED 3 ITEMS) -->
+<section class="section-line">
+  <div class="max-w-4xl mx-auto px-6 md:px-10 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 justify-center">
+    <div class="interactive-card p-7 rounded-2xl text-center">
+      <div class="font-display text-4xl md:text-5xl font-bold text-[var(--accent-light)]">8.45</div>
+      <div class="font-mono text-[14px] uppercase tracking-wider text-[var(--muted)] mt-3">CGPA, B.Tech CSE</div>
+    </div>
+    <div class="interactive-card p-7 rounded-2xl text-center">
+      <div class="font-display text-4xl md:text-5xl font-bold text-[var(--accent-light)]">91.8%</div>
+      <div class="font-mono text-[14px] uppercase tracking-wider text-[var(--muted)] mt-3">12th PUC — PCMB</div>
+    </div>
+    <div class="interactive-card p-7 rounded-2xl text-center">
+      <div class="font-display text-4xl md:text-5xl font-bold text-[var(--accent-light)]">93.2%</div>
+      <div class="font-mono text-[14px] uppercase tracking-wider text-[var(--muted)] mt-3">10th Grade</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="work" class="section-line py-24 md:py-32">
+  <div class="max-w-6xl mx-auto px-6 md:px-10">
+    <div class="flex items-end justify-between flex-wrap gap-6 mb-12">
+      <div>
+        <p class="eyebrow mb-4">01 — Featured work</p>
+        <h2 class="font-display text-3xl md:text-5xl font-bold">Projects</h2>
+      </div>
+      <p class="text-[var(--muted)] text-lg max-w-sm">Filter by stack. Click cards to reveal technical architecture.</p>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div id="filterBar" class="flex flex-wrap gap-3 mb-12"></div>
+
+    <!-- Project Cards Grid -->
+    <div id="projectGrid" class="grid md:grid-cols-2 gap-6 items-start"></div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="section-line py-24 md:py-32">
+  <div class="max-w-6xl mx-auto px-6 md:px-10">
+    <p class="eyebrow mb-4">02 — Journey</p>
+    <h2 class="font-display text-3xl md:text-5xl font-bold mb-16">Experience</h2>
+
+    <div class="space-y-0">
+      <!-- TA Role -->
+      <div class="grid md:grid-cols-[220px_32px_1fr] gap-x-6 items-start">
+        <div class="font-date font-bold text-lg md:text-xl text-[var(--accent-light)] pt-0.5">Aug 2026 — Present</div>
+        <div class="flex flex-col items-center h-full">
+          <div class="timeline-dot mt-1.5"></div>
+          <div class="timeline-line flex-1 min-h-[140px]"></div>
+        </div>
+        <div class="pb-16">
+          <h3 class="font-display text-2xl font-bold">Teaching Assistant — Operating Systems</h3>
+          <p class="text-[var(--muted)] text-lg mt-1 font-medium">PES University</p>
+          <ul class="text-[var(--text)]/90 text-lg mt-4 space-y-2 max-w-2xl list-disc list-outside ml-5 leading-relaxed">
+            <li>Conducted Operating Systems lab sessions, covering core concepts such as process management, scheduling, and IPC.</li>
+            <li>Assisted students with debugging and implementation during labs and helped evaluate submissions.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- CCNCS Intern -->
+      <div class="grid md:grid-cols-[220px_32px_1fr] gap-x-6 items-start">
+        <div class="font-date font-bold text-lg md:text-xl text-[var(--accent-light)] pt-0.5">Jun — Aug 2025</div>
+        <div class="flex flex-col items-center h-full">
+          <div class="timeline-dot mt-1.5"></div>
+          <div class="timeline-line flex-1 min-h-[140px]"></div>
+        </div>
+        <div class="pb-16">
+          <h3 class="font-display text-2xl font-bold">Summer Intern — Center for Computer Networks &amp; Cyber Security</h3>
+          <p class="text-[var(--muted)] text-lg mt-1 font-medium">PES University · Remote</p>
+          <p class="text-[var(--text)]/90 text-lg mt-4 leading-relaxed max-w-2xl">Engineered a decentralized V2V trust framework using SUMO, Flask, Docker, Ethereum and MQTT with ECC-authenticated communication across distributed fog nodes, plus a React dashboard visualizing 1,200+ blockchain trust evaluations.</p>
+        </div>
+      </div>
+
+      <!-- CDMAV Intern -->
+      <div class="grid md:grid-cols-[220px_32px_1fr] gap-x-6 items-start">
+        <div class="font-date font-bold text-lg md:text-xl text-[var(--accent-light)] pt-0.5">Jun — Aug 2024</div>
+        <div class="flex flex-col items-center">
+          <div class="timeline-dot mt-1.5"></div>
+        </div>
+        <div class="pb-4">
+          <h3 class="font-display text-2xl font-bold">Summer Intern — Center for Data Modelling, Analytics &amp; Visualization</h3>
+          <p class="text-[var(--muted)] text-lg mt-1 font-medium">PES University · Remote</p>
+          <p class="text-[var(--text)]/90 text-lg mt-4 leading-relaxed max-w-2xl">Built and deployed a full-stack research management portal with React, Node.js and MongoDB, streamlining project tracking and collaboration for faculty.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section id="research" class="section-line py-24 md:py-32">
+  <div class="max-w-6xl mx-auto px-6 md:px-10">
+    <p class="eyebrow mb-4">03 — Publication</p>
+    <div class="interactive-card rounded-2xl p-8 md:p-12">
+      <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+        <div>
+          <h3 class="font-display text-2xl md:text-4xl font-bold max-w-2xl leading-snug">TwinTrust: A Distributed Trust Framework for V2V Communication</h3>
+          <p class="text-[var(--muted)] text-lg mt-3">Springer — SmartCom 2026 Conference, Pune · Jan 2026</p>
+          <p class="text-[var(--text)]/90 text-lg md:text-xl mt-5 leading-relaxed max-w-2xl">Co-authored a decentralized vehicle-to-vehicle trust framework combining fog computing, blockchain and a digital-twin prototype and validated over 1,200+ simulated trust evaluations at 132ms end-to-end latency.</p>
+        </div>
+        <a href="https://link.springer.com/book/10.1007/978-3-032-27702-2" target="_blank" rel="noopener" class="shrink-0 font-mono text-[14px] uppercase tracking-wider border border-[var(--line)] rounded-full px-7 py-3.5 h-fit hover:border-[var(--accent-light)] hover:text-[var(--accent-light)] hover:shadow-[0_0_15px_rgba(168,85,247,0.3)] transition-all">Springer Publication ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="section-line py-24 md:py-32">
+  <div class="max-w-6xl mx-auto px-6 md:px-10">
+    <p class="eyebrow mb-4">04 — Toolkit</p>
+    <h2 class="font-display text-3xl md:text-5xl font-bold mb-14">Skills</h2>
+
+    <div class="grid md:grid-cols-2 gap-x-16 gap-y-12">
+      <div>
+        <h4 class="font-mono text-[15px] uppercase tracking-wider text-[var(--accent-light)] mb-4">Languages</h4>
+        <div class="flex flex-wrap gap-3">
+          <span class="tag">Python</span><span class="tag">C</span><span class="tag">Java</span><span class="tag">JavaScript</span><span class="tag">SQL</span>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-mono text-[15px] uppercase tracking-wider text-[var(--accent-light)] mb-4">Frameworks &amp; Tools</h4>
+        <div class="flex flex-wrap gap-3">
+          <span class="tag">FastAPI</span><span class="tag">Flask</span><span class="tag">React</span><span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">Docker</span><span class="tag">Git</span><span class="tag">Kafka</span>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-mono text-[15px] uppercase tracking-wider text-[var(--accent-light)] mb-4">Databases</h4>
+        <div class="flex flex-wrap gap-3">
+          <span class="tag">PostgreSQL</span><span class="tag">MongoDB</span><span class="tag">MySQL</span>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-mono text-[15px] uppercase tracking-wider text-[var(--accent-light)] mb-4">Other</h4>
+        <div class="flex flex-wrap gap-3">
+          <span class="tag">Solidity</span><span class="tag">Web3.py</span><span class="tag">ROS2</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievements" class="section-line py-24 md:py-32">
+  <div class="max-w-6xl mx-auto px-6 md:px-10">
+    <p class="eyebrow mb-4">05 — Honors</p>
+    <h2 class="font-display text-3xl md:text-5xl font-bold mb-14">Achievements</h2>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="interactive-card rounded-2xl p-8 flex flex-col justify-between">
+        <div>
+          <p class="font-mono text-[14px] uppercase tracking-wider text-[var(--accent-light)] mb-3">Merit Award</p>
+          <h3 class="font-display text-2xl font-bold mb-2">CNR Rao Scholarship</h3>
+          <p class="text-lg text-[var(--text)]/85 leading-relaxed">Top 20% batch ranking with a 40% tuition waiver across semesters 1, 5, and 6.</p>
+        </div>
+      </div>
+      <div class="interactive-card rounded-2xl p-8 flex flex-col justify-between">
+        <div>
+          <p class="font-mono text-[14px] uppercase tracking-wider text-[var(--accent-light)] mb-3">Academic Excellence</p>
+          <h3 class="font-display text-2xl font-bold mb-2">Distinction Award</h3>
+          <p class="text-lg text-[var(--text)]/85 leading-relaxed">Secured SGPA above 7.75 continuously across semesters 2, 3, and 4.</p>
+        </div>
+      </div>
+      <div class="interactive-card rounded-2xl p-8 flex flex-col justify-between">
+        <div>
+          <p class="font-mono text-[14px] uppercase tracking-wider text-[var(--accent-light)] mb-3">Hackathon Recognition</p>
+          <h3 class="font-display text-2xl font-bold mb-2">InFeynite Hackathon</h3>
+          <p class="text-lg text-[var(--text)]/85 leading-relaxed">Top 10 finalist among 120 teams from 13 competing universities (PES ECE Dept).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<footer id="contact" class="section-line py-24 md:py-32">
+  <div class="max-w-6xl mx-auto px-6 md:px-10">
+    <p class="eyebrow mb-4">06 — Connect</p>
+    <h2 class="font-display text-3xl md:text-5xl font-bold max-w-2xl leading-tight">
+      Open to SDE roles.
+    </h2>
+    <div class="mt-10 flex flex-wrap gap-x-10 gap-y-4 font-mono text-lg">
+      <a href="mailto:anagha17jois@gmail.com" class="text-[var(--accent-light)] hover:underline">anagha17jois@gmail.com</a>
+      <span class="text-[var(--muted)]">+91 96630 80930</span>
+      <a href="https://github.com/1anagha7" target="_blank" rel="noopener" class="text-[var(--muted)] hover:text-[var(--accent-light)]">github.com/1anagha7</a>
+      <a href="#" class="text-[var(--muted)] hover:text-[var(--accent-light)]">linkedin.com/in/anagha-aravind-jois</a>
+    </div>
+    <div class="mt-16 pt-8 border-t border-[var(--line)] flex flex-wrap justify-between gap-4 text-[var(--muted)] text-base font-mono">
+      <span>Bengaluru, Karnataka, India</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const projects = [
+  {
+    id: "proj-1",
+    title: "Agentic AI Judicial Decision Support System",
+    desc: "A multi-agent assistant for legal summarization, semantic precedent retrieval and case prioritization. Uses a RAG pipeline over Legal-BERT embeddings with pgvector for semantic search, plus a SHAP-based bias-aware prioritization engine for explainable decisions.",
+    tags: ["Python", "FastAPI", "React", "PostgreSQL", "Legal-BERT", "SHAP"],
+    link: "https://github.com/1anagha7",
+    linkLabel: "Profile"
+  },
+  {
+    id: "proj-2",
+    title: "TwinTrust — V2V Trust Framework",
+    desc: "Decentralized vehicle-to-vehicle trust framework integrating fog computing, blockchain and a digital-twin prototype. Simulated with SUMO and MQTT, ECC-authenticated across fog nodes, with a React dashboard visualizing 1,200+ trust evaluations at 132ms end-to-end latency.",
+    tags: ["SUMO", "Flask", "Docker", "Ethereum", "MQTT", "React"],
+    link: "https://github.com/1anagha7/TwinTrust",
+    linkLabel: "Repository"
+  },
+  {
+    id: "proj-3",
+    title: "CampusCoins — Blockchain Reward System",
+    desc: "A campus rewards platform with Solidity smart contracts handling token issuance, transfers and redemption under role-based access control. Web3.py integrates the contracts with a Flask backend, enforcing Proof-of-Authority deployment and mint limits.",
+    tags: ["Solidity", "Flask", "Web3.py", "Ganache"],
+    link: "https://github.com/1anagha7/CampusCoins",
+    linkLabel: "Repository"
+  },
+  {
+    id: "proj-4",
+    title: "See Beyond Income",
+    desc: "An agentic AI-powered financial engagement platform that helps banks move past income-based customer segmentation by modelling actual customer behavior instead.",
+    tags: ["Agentic AI", "Python", "FinTech"],
+    link: "https://github.com/1anagha7/See_Beyond_Income",
+    linkLabel: "Repository"
+  },
+  {
+    id: "proj-5",
+    title: "Automated Leave Management System",
+    desc: "A full-stack leave management system with role-based access control and automated approval workflows. RESTful APIs secured with JWT authentication, built with Agile practices and CI pipelines on GitHub Actions.",
+    tags: ["Python", "Flask", "JavaScript", "SQLite", "JWT"],
+    link: "https://github.com/1anagha7/Automated-Leave-Management-System",
+    linkLabel: "Repository"
+  },
+  {
+    id: "proj-6",
+    title: "Dynamic Content Stream with Kafka",
+    desc: "A streaming pipeline that models a dynamic content feed using Kafka, exploring producer-consumer patterns and real-time data flow for large-scale content delivery.",
+    tags: ["Python", "Kafka", "Big Data"],
+    link: "https://github.com/1anagha7/Dynamic_Content_Stream-with-Kafka",
+    linkLabel: "Repository"
+  },
+];
+
+const grid = document.getElementById('projectGrid');
+const filterBar = document.getElementById('filterBar');
+const allTags = ["All", ...new Set(projects.flatMap(p => p.tags))];
+let activeTag = "All";
+
+function renderFilters(){
+  filterBar.innerHTML = allTags.map(t =>
+    `<button data-tag="${t}" class="tag ${t===activeTag ? 'active':''}">${t}</button>`
+  ).join('');
+  filterBar.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      activeTag = btn.dataset.tag;
+      renderFilters();
+      renderProjects();
+    });
+  });
+}
+
+function renderProjects(){
+  const visible = activeTag === "All" ? projects : projects.filter(p => p.tags.includes(activeTag));
+  grid.innerHTML = visible.map((p) => `
+    <div class="interactive-card rounded-2xl p-8 cursor-pointer" data-id="${p.id}">
+      <div class="flex items-start justify-between gap-4">
+        <h3 class="font-display text-2xl font-bold leading-snug">${p.title}</h3>
+        <svg class="chevron shrink-0 mt-1 w-6 h-6 text-[var(--accent-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="expand-body">
+        <div class="pt-4">
+          <p class="text-lg text-[var(--text)]/90 leading-relaxed">${p.desc}</p>
+          <div class="flex flex-wrap gap-2.5 mt-5">
+            ${p.tags.map(t=>`<span class="tag text-sm py-1.5 px-3">${t}</span>`).join('')}
+          </div>
+          <a href="${p.link}" target="_blank" rel="noopener" class="inline-block mt-6 font-mono text-[14px] uppercase tracking-wider text-[var(--accent-light)] hover:underline">${p.linkLabel} ↗</a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('.interactive-card').forEach(card=>{
+    card.addEventListener('click', (e)=>{
+      if(e.target.closest('a')) return;
+      const body = card.querySelector('.expand-body');
+      const chev = card.querySelector('.chevron');
+      body.classList.toggle('open');
+      chev.classList.toggle('open');
+    });
+
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      card.style.transform = `perspective(1000px) rotateX(${-y / 25}deg) rotateY(${x / 25}deg) translateY(-4px)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)`;
+    });
+  });
+}
+
+renderFilters();
+renderProjects();
+
+document.querySelectorAll('.section-line .interactive-card').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    card.style.transform = `perspective(1000px) rotateX(${-y / 20}deg) rotateY(${x / 20}deg) translateY(-3px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)`;
+  });
+});
+
+const glow = document.getElementById('cursor-glow');
+window.addEventListener('mousemove', (e) => {
+  glow.style.left = `${e.clientX}px`;
+  glow.style.top = `${e.clientY}px`;
+});
+
+const canvas = document.getElementById('trustCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, nodes = [];
+const NODE_COUNT = 34;
+let mouse = { x: -1000, y: -1000, radius: 160 };
+
+window.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = (e.clientX - rect.left) * (window.devicePixelRatio || 1);
+  mouse.y = (e.clientY - rect.top) * (window.devicePixelRatio || 1);
+});
+
+window.addEventListener('mouseleave', () => {
+  mouse.x = -1000;
+  mouse.y = -1000;
+});
+
+function resize(){
+  const dpr = window.devicePixelRatio || 1;
+  W = canvas.width = canvas.offsetWidth * dpr;
+  H = canvas.height = canvas.offsetHeight * dpr;
+}
+
+function initNodes(){
+  const dpr = window.devicePixelRatio || 1;
+  nodes = Array.from({length: NODE_COUNT}, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.4 * dpr,
+    vy: (Math.random() - 0.5) * 0.4 * dpr,
+    r: (Math.random() * 2 + 1.5) * dpr
+  }));
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const dpr = window.devicePixelRatio || 1;
+  const linkDist = 180 * dpr;
+
+  for(let i=0; i<nodes.length; i++){
+    const a = nodes[i];
+
+    const mdx = a.x - mouse.x;
+    const mdy = a.y - mouse.y;
+    const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+    if(mdist < mouse.radius * dpr){
+      const force = (1 - mdist / (mouse.radius * dpr)) * 4 * dpr;
+      a.x += (mdx / mdist) * force;
+      a.y += (mdy / mdist) * force;
+    }
+
+    a.x += a.vx;
+    a.y += a.vy;
+
+    if(a.x < 0 || a.x > W) a.vx *= -1;
+    if(a.y < 0 || a.y > H) a.vy *= -1;
+
+    for(let j=i+1; j<nodes.length; j++){
+      const b = nodes[j];
+      const dx = a.x-b.x, dy = a.y-b.y;
+      const dist = Math.sqrt(dx*dx+dy*dy);
+      if(dist < linkDist){
+        ctx.strokeStyle = `rgba(168, 85, 247, ${(1 - dist/linkDist) * 0.35})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  for(const n of nodes){
+    ctx.fillStyle = 'rgba(192, 132, 252, 0.85)';
+    ctx.shadowColor = 'rgba(168, 85, 247, 0.8)';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  requestAnimationFrame(draw);
+}
+
+window.addEventListener('load', () => {
+  resize(); 
+  initNodes(); 
+  draw();
+});
+window.addEventListener('resize', () => { resize(); initNodes(); });
+</script>
+</body>
+</html>
